@@ -125,11 +125,9 @@ const App = {
 
     const hoInput = document.getElementById('hoNumber');
     if (dong === '상가') {
-      hoInput.placeholder = '상가 매장명 또는 호수 (예: 편의점, 101호)';
-      hoInput.inputmode = 'text';
+      hoInput.placeholder = '매장명 또는 호수 (예: 편의점, 101)';
     } else {
-      hoInput.placeholder = '호수 직접 입력 (예: 1501)';
-      hoInput.inputmode = 'numeric';
+      hoInput.placeholder = '호수 입력 (예: 1501)';
     }
 
     // 자동 포커스 체인: 호수 직접 입력창으로 즉시 이동

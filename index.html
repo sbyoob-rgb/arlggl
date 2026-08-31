@@ -102,13 +102,13 @@
       <div id="dongChipGroup" class="chip-group"></div>
     </section>
 
-    <!-- ④ 방문 호수 입력 (직접 입력만 허용) -->
+    <!-- ④ 방문 호수 입력 (직접 입력만 허용, 한글/숫자 자유 입력) -->
     <section class="section-card">
       <label class="label-title" for="hoNumber">
         <span>🚪 방문 호수 (직접 입력)</span>
-        <span class="text-xs font-normal text-slate-400">'호' 자동 부착</span>
+        <span class="text-xs font-normal text-slate-400">숫자/한글 자유입력</span>
       </label>
-      <input type="text" id="hoNumber" class="input-base ho-input-direct" placeholder="호수 입력 (예: 1501)" inputmode="numeric" enterkeyhint="done" autocomplete="off">
+      <input type="text" id="hoNumber" class="input-base ho-input-direct" placeholder="호수 입력 (예: 1501 또는 매장명)" enterkeyhint="done" autocomplete="off">
     </section>
 
     <!-- ⑤ 방문 목적 / 비고 (칩 UI) -->
@@ -210,7 +210,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js?v=2.0.1').then(reg => {
+        navigator.serviceWorker.register('/service-worker.js?v=2.0.2').then(reg => {
           reg.update();
         }).catch(err => {
           console.warn('ServiceWorker error:', err);
@@ -220,10 +220,10 @@
   </script>
 
   <!-- 애플리케이션 스크립트 모듈 로드 (캐시 버스팅) -->
-  <script src="/js/storage.js?v=2.0.1"></script>
-  <script src="/js/api.js?v=2.0.1"></script>
-  <script src="/js/auth.js?v=2.0.1"></script>
-  <script src="/js/admin.js?v=2.0.1"></script>
-  <script src="/js/app.js?v=2.0.1"></script>
+  <script src="/js/storage.js?v=2.0.2"></script>
+  <script src="/js/api.js?v=2.0.2"></script>
+  <script src="/js/auth.js?v=2.0.2"></script>
+  <script src="/js/admin.js?v=2.0.2"></script>
+  <script src="/js/app.js?v=2.0.2"></script>
 </body>
 </html>
