@@ -211,33 +211,6 @@ body {
   font-size: 14px;
 }
 
-/* 최근 등록 차량 빠른 선택 */
-.recent-plates-box {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--border);
-}
-
-.recent-plate-item {
-  font-size: 13px;
-  font-weight: 700;
-  padding: 6px 10px;
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  color: #1e293b;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-right: 6px;
-  margin-bottom: 6px;
-}
-
-.recent-plate-item:active {
-  background: #e2e8f0;
-}
-
 /* 하단 고정 등록 버튼 (Sticky Bottom) */
 .sticky-bottom-bar {
   position: fixed;

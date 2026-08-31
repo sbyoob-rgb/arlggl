@@ -19,7 +19,7 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 커스텀 모바일 스타일 -->
-  <link rel="stylesheet" href="/css/style.css?v=2.0.3">
+  <link rel="stylesheet" href="/css/style.css?v=2.0.5">
 </head>
 <body>
 
@@ -84,12 +84,6 @@
         <span class="text-xs font-normal text-slate-400">공백 자동제거</span>
       </label>
       <input type="text" id="plateNumber" class="input-base plate-input-direct" placeholder="예: 123가4567" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-
-      <!-- 최근 등록 차량 빠른 선택 -->
-      <div class="recent-plates-box">
-        <div class="text-[11px] font-bold text-slate-400 mb-1.5">⚡ 최근 등록 차량 빠른 선택:</div>
-        <div id="recentPlatesList" class="flex flex-wrap gap-1"></div>
-      </div>
     </section>
 
     <!-- ③ 방문 동 선택 (칩 선택만 허용) -->
@@ -210,7 +204,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js?v=2.0.4').then(reg => {
+        navigator.serviceWorker.register('/service-worker.js?v=2.0.5').then(reg => {
           reg.update();
         }).catch(err => {
           console.warn('ServiceWorker error:', err);
@@ -220,10 +214,10 @@
   </script>
 
   <!-- 애플리케이션 스크립트 모듈 로드 (캐시 버스팅) -->
-  <script src="/js/storage.js?v=2.0.4"></script>
-  <script src="/js/api.js?v=2.0.4"></script>
-  <script src="/js/auth.js?v=2.0.4"></script>
-  <script src="/js/admin.js?v=2.0.4"></script>
-  <script src="/js/app.js?v=2.0.4"></script>
+  <script src="/js/storage.js?v=2.0.5"></script>
+  <script src="/js/api.js?v=2.0.5"></script>
+  <script src="/js/auth.js?v=2.0.5"></script>
+  <script src="/js/admin.js?v=2.0.5"></script>
+  <script src="/js/app.js?v=2.0.5"></script>
 </body>
 </html>

@@ -1,13 +1,13 @@
-const CACHE_NAME = 'arlggl-cache-v2.0.4';
+const CACHE_NAME = 'arlggl-cache-v2.0.5';
 const ASSETS_TO_CACHE = [
   '/',
-  '/index.html?v=2.0.4',
-  '/css/style.css?v=2.0.3',
-  '/js/storage.js?v=2.0.4',
-  '/js/api.js?v=2.0.4',
-  '/js/auth.js?v=2.0.4',
-  '/js/admin.js?v=2.0.4',
-  '/js/app.js?v=2.0.4',
+  '/index.html?v=2.0.5',
+  '/css/style.css?v=2.0.5',
+  '/js/storage.js?v=2.0.5',
+  '/js/api.js?v=2.0.5',
+  '/js/auth.js?v=2.0.5',
+  '/js/admin.js?v=2.0.5',
+  '/js/app.js?v=2.0.5',
   '/manifest.json?v=2'
 ];
 

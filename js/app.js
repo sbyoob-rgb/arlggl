@@ -57,10 +57,7 @@ const App = {
 
   async bootstrap() {
     await window.localStore.init();
-    await Promise.all([
-      this.loadStaffDropdown(),
-      this.loadRecentPlates()
-    ]);
+    await this.loadStaffDropdown();
 
     this.renderDongChips();
 
@@ -133,42 +130,7 @@ const App = {
     }, 50);
   },
 
-  // 3. 최근 등록 차량 목록 로드
-  async loadRecentPlates() {
-    const container = document.getElementById('recentPlatesList');
-    try {
-      const recents = await window.localStore.getRecentPlates(5);
-      if (!recents || recents.length === 0) {
-        container.innerHTML = '<span class="text-xs text-slate-400">최근 등록된 차량이 없습니다.</span>';
-        return;
-      }
-
-      container.innerHTML = recents.map(r => `
-        <button type="button" class="recent-plate-item" onclick="App.quickSelectPlate('${r.plate_number}', '${r.unit || ''}')">
-          <span>🚗 ${r.plate_number}</span>
-          ${r.unit ? `<span class="text-slate-400 text-[11px]">(${r.unit})</span>` : ''}
-        </button>
-      `).join('');
-    } catch (e) {
-      console.error('loadRecentPlates error:', e);
-    }
-  },
-
-  quickSelectPlate(plateNumber, unit = '') {
-    const plateInput = document.getElementById('plateNumber');
-    plateInput.value = plateNumber.replace(/\s/g, '');
-
-    if (unit) {
-      const match = unit.match(/^(\S+동|상가|관리사무소)\s*(.*)$/);
-      if (match) {
-        this.selectDong(match[1]);
-        const cleanHo = match[2].replace(/호$/, '');
-        document.getElementById('hoNumber').value = cleanHo;
-      }
-    }
-  },
-
-  // 4. 방문 목적 칩 선택
+  // 3. 방문 목적 칩 선택
   selectNote(note) {
     this.selectedNote = note;
     document.querySelectorAll('.note-chip').forEach(btn => {
@@ -192,7 +154,7 @@ const App = {
     return this.selectedNote;
   },
 
-  // 5. ⚡ Zero-Delay 초고속 저장 (0.01초 즉시 반응)
+  // 4. ⚡ Zero-Delay 초고속 저장 (0.01초 즉시 반응)
   handleSubmit(e) {
     if (e) e.preventDefault();
 
@@ -254,15 +216,10 @@ const App = {
     // 1) 배너 즉시 표시
     this.showUndoBanner(entryData);
 
-    // 2) 최근 차량 즉시 로컬 저장 및 목록 갱신
-    window.localStore.saveRecentPlate(plateNumber, unit).then(() => {
-      this.loadRecentPlates();
-    });
-
-    // 3) 폼 즉시 초기화 (다음 차량을 바로 입력할 수 있도록 커서 포커스!)
+    // 2) 폼 즉시 초기화 (다음 차량을 바로 입력할 수 있도록 커서 포커스!)
     this.resetForm();
 
-    // 4) 🚀 백그라운드 비동기 전송 (사용자 대기 시간 0초)
+    // 3) 🚀 백그라운드 비동기 전송 (사용자 대기 시간 0초)
     this.dispatchBackgroundSave(entryData);
   },
 
