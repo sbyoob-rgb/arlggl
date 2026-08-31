@@ -77,7 +77,17 @@ const Api = {
     return data;
   },
 
-  // 8. 동·호수 목록 조회
+  // 8. 직원 삭제
+  async deleteStaff(id) {
+    const res = await fetch(`${API_BASE}/staff?id=${id}`, {
+      method: 'DELETE'
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '직원 삭제 실패');
+    return data;
+  },
+
+  // 9. 동·호수 목록 조회
   async getDongHo() {
     try {
       const res = await fetch(`${API_BASE}/dongho`);
@@ -96,7 +106,7 @@ const Api = {
     return [];
   },
 
-  // 9. PIN 검증
+  // 10. PIN 검증
   async verifyPin(pin) {
     const res = await fetch(`${API_BASE}/auth`, {
       method: 'POST',

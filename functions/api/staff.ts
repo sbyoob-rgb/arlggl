@@ -22,7 +22,7 @@ export const onRequestOptions: PagesFunction<Env> = async () => {
     status: 204,
     headers: {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, X-PIN',
     },
   });
@@ -136,6 +136,50 @@ export const onRequestPatch: PagesFunction<Env> = async (context) => {
     await context.env.DB.prepare('UPDATE staff SET is_active = ? WHERE id = ?').bind(body.is_active, body.id).run();
 
     return new Response(JSON.stringify({ success: true }), {
+      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+    });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+    });
+  }
+};
+
+// DELETE /api/staff?id=1 또는 { id: 1 }
+export const onRequestDelete: PagesFunction<Env> = async (context) => {
+  try {
+    if (!context.env || !context.env.DB) {
+      return new Response(JSON.stringify({ error: 'DB binding not found' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+      });
+    }
+
+    await ensureStaffTable(context.env.DB);
+
+    const { searchParams } = new URL(context.request.url);
+    let id: number | null = searchParams.get('id') ? Number(searchParams.get('id')) : null;
+
+    if (!id) {
+      try {
+        const body = await context.request.json() as { id?: number };
+        if (body && body.id) {
+          id = Number(body.id);
+        }
+      } catch (e) {}
+    }
+
+    if (!id || isNaN(id)) {
+      return new Response(JSON.stringify({ error: '삭제할 직원의 id가 필요합니다.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+      });
+    }
+
+    await context.env.DB.prepare('DELETE FROM staff WHERE id = ?').bind(id).run();
+
+    return new Response(JSON.stringify({ success: true, id }), {
       headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
     });
   } catch (err: any) {

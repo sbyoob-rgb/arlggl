@@ -58,16 +58,19 @@ const Admin = {
               ${s.is_active ? '활성' : '비활성'}
             </span>
           </div>
-          <div>
+          <div class="flex items-center gap-1.5">
             ${s.is_active ? `
-              <button onclick="Admin.toggleStaff(${s.id}, false)" class="text-xs font-bold px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-300 rounded-lg hover:bg-amber-100 active:scale-95">
+              <button onclick="Admin.toggleStaff(${s.id}, false)" class="text-xs font-bold px-2.5 py-1.5 bg-amber-50 text-amber-700 border border-amber-300 rounded-lg hover:bg-amber-100 active:scale-95">
                 비활성화
               </button>
             ` : `
-              <button onclick="Admin.toggleStaff(${s.id}, true)" class="text-xs font-bold px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-300 rounded-lg hover:bg-blue-100 active:scale-95">
+              <button onclick="Admin.toggleStaff(${s.id}, true)" class="text-xs font-bold px-2.5 py-1.5 bg-blue-50 text-blue-700 border border-blue-300 rounded-lg hover:bg-blue-100 active:scale-95">
                 재활성화
               </button>
             `}
+            <button onclick="Admin.deleteStaff(${s.id}, '${s.name.replace(/'/g, "\\'")}')" class="text-xs font-bold px-2.5 py-1.5 bg-red-50 text-red-700 border border-red-300 rounded-lg hover:bg-red-100 active:scale-95">
+              삭제
+            </button>
           </div>
         </div>
       `).join('');
@@ -102,6 +105,17 @@ const Admin = {
       await this.loadStaffList();
     } catch (e) {
       alert('상태 변경 실패: ' + e.message);
+    }
+  },
+
+  async deleteStaff(id, name) {
+    if (!confirm(`정말 '${name}' 직원을 완전히 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`)) return;
+
+    try {
+      await Api.deleteStaff(id);
+      await this.loadStaffList();
+    } catch (e) {
+      alert('직원 삭제 실패: ' + e.message);
     }
   }
 };
