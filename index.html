@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="입차등록">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
 
-  <!-- Tailwind CSS CDN (빠른 유틸리티 지원) -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 커스텀 모바일 스타일 -->
   <link rel="stylesheet" href="/css/style.css">
@@ -67,33 +67,20 @@
     <section class="section-card">
       <label class="label-title" for="staffSelect">
         <span>👤 담당자 (등록 직원)</span>
-        <span class="text-xs font-normal text-slate-400">자동 저장됨</span>
+        <span class="text-xs font-normal text-slate-400">자동 유지</span>
       </label>
       <select id="staffSelect" class="input-base font-bold text-slate-800">
         <option value="">직원 목록 로딩 중...</option>
       </select>
     </section>
 
-    <!-- ② 차량번호 입력 (분할 키패드) -->
+    <!-- ② 차량번호 입력 (직접 입력만 허용, 모바일 너비 100%) -->
     <section class="section-card">
-      <div class="label-title">
-        <span>🚗 차량번호</span>
-        <button type="button" id="toggleDirectPlateBtn" class="text-xs text-blue-600 font-bold underline">
-          직접 입력
-        </button>
-      </div>
-
-      <!-- 분할 키패드 모드 -->
-      <div id="plateSegmentedContainer" class="plate-segmented-container">
-        <input type="text" id="platePrefix" class="plate-seg-input plate-seg-prefix" placeholder="123" inputmode="numeric" maxlength="3" enterkeyhint="next" autocomplete="off">
-        <input type="text" id="plateMiddle" class="plate-seg-input plate-seg-middle" placeholder="가" maxlength="1" enterkeyhint="next" autocomplete="off">
-        <input type="text" id="plateSuffix" class="plate-seg-input plate-seg-suffix" placeholder="4567" inputmode="numeric" maxlength="4" enterkeyhint="next" autocomplete="off">
-      </div>
-
-      <!-- 직접 입력 모드 (비표준 번호판용) -->
-      <div id="plateDirectContainer" class="hidden">
-        <input type="text" id="plateDirect" class="input-base text-xl font-black tracking-wider text-center" placeholder="123가4567" enterkeyhint="next" autocomplete="off">
-      </div>
+      <label class="label-title" for="plateNumber">
+        <span>🚗 차량번호 (직접 입력)</span>
+        <span class="text-xs font-normal text-slate-400">공백 자동제거</span>
+      </label>
+      <input type="text" id="plateNumber" class="input-base plate-input-direct" placeholder="예: 123가4567" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
 
       <!-- 최근 등록 차량 빠른 선택 -->
       <div class="recent-plates-box">
@@ -102,26 +89,23 @@
       </div>
     </section>
 
-    <!-- ③ 방문 동 선택 (자동완성 & 칩) -->
+    <!-- ③ 방문 동 선택 (칩 선택만 허용) -->
     <section class="section-card">
-      <label class="label-title" for="dongSearchInput">
-        <span>🏢 방문 동</span>
-        <span class="text-xs font-normal text-slate-400">터치 시 호수로 자동 이동</span>
-      </label>
-      <!-- 동 빠른 선택 칩 -->
-      <div id="dongChipGroup" class="chip-group mb-2"></div>
-      <input type="text" id="dongSearchInput" class="input-base" placeholder="예: 201동 (직접 검색 가능)" enterkeyhint="next">
+      <div class="label-title">
+        <span>🏢 방문 동 (1터치 선택)</span>
+        <span class="text-xs font-normal text-blue-600">터치 시 호수로 자동 이동</span>
+      </div>
+      <!-- 5개 동/상가 칩 버튼 -->
+      <div id="dongChipGroup" class="chip-group"></div>
     </section>
 
-    <!-- ④ 방문 호수 선택 (자동완성 & 칩) -->
+    <!-- ④ 방문 호수 입력 (직접 입력만 허용) -->
     <section class="section-card">
-      <label class="label-title" for="hoSearchInput">
-        <span>🚪 방문 호수</span>
-        <span class="text-xs font-normal text-slate-400">해당 동 482세대 마스터</span>
+      <label class="label-title" for="hoNumber">
+        <span>🚪 방문 호수 (직접 입력)</span>
+        <span class="text-xs font-normal text-slate-400">'호' 자동 부착</span>
       </label>
-      <input type="text" id="hoSearchInput" class="input-base mb-2.5 font-bold" placeholder="호수 입력 또는 아래 칩 터치 (예: 1501)" inputmode="numeric" enterkeyhint="done">
-      <!-- 호수 후보 칩 -->
-      <div id="hoChipGroup" class="chip-group max-h-32 overflow-y-auto"></div>
+      <input type="text" id="hoNumber" class="input-base ho-input-direct" placeholder="호수 입력 (예: 1501)" inputmode="numeric" enterkeyhint="done" autocomplete="off">
     </section>
 
     <!-- ⑤ 방문 목적 / 비고 (칩 UI) -->
@@ -137,7 +121,7 @@
         <button type="button" class="chip-btn note-chip" data-val="공사">공사</button>
         <button type="button" class="chip-btn note-chip" data-val="업무">업무</button>
         <button type="button" class="chip-btn note-chip" data-val="이사">이사</button>
-        <button type="button" class="chip-btn note-chip" data-val="기타">기타 (직접입력)</button>
+        <button type="button" class="chip-btn note-chip" data-val="기타">기타</button>
       </div>
       <div id="customNoteContainer" class="hidden">
         <input type="text" id="customNoteInput" class="input-base text-sm" placeholder="방문 목적 직접 입력 (최대 50자)" maxlength="50">

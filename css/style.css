@@ -24,11 +24,17 @@
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", Roboto, sans-serif;
 }
 
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden; /* 가로 스크롤/삐져나옴 원천 차단 */
+}
+
 body {
   background-color: var(--bg-main);
   color: var(--text-main);
   line-height: 1.5;
-  padding-bottom: calc(90px + var(--safe-bottom));
+  padding-bottom: calc(85px + var(--safe-bottom));
   min-height: 100vh;
 }
 
@@ -44,6 +50,7 @@ body {
   align-items: center;
   justify-content: space-between;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  width: 100%;
 }
 
 .brand-title {
@@ -76,22 +83,25 @@ body {
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
+  width: 100%;
 }
 
-/* 폼 컨테이너 */
+/* 폼 컨테이너 (모바일 너비 100% 최적화) */
 .form-container {
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 14px 16px;
 }
 
 .section-card {
   background: var(--card-bg);
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  padding: 16px;
-  margin-bottom: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
   box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  width: 100%;
 }
 
 .label-title {
@@ -104,11 +114,12 @@ body {
   justify-content: space-between;
 }
 
-/* 인풋 및 드롭다운 */
+/* 인풋 기본 스타일 (모바일 너비 100% 꼭 맞춤) */
 .input-base {
   width: 100%;
-  height: 48px;
-  font-size: 16px; /* iOS 자동 줌 방지 최소 16px */
+  max-width: 100%;
+  height: 50px;
+  font-size: 16px; /* iOS 자동 줌 방지 */
   padding: 0 14px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
@@ -116,6 +127,7 @@ body {
   color: var(--text-main);
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
+  display: block;
 }
 
 .input-base:focus {
@@ -123,57 +135,63 @@ body {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-/* 차량번호 분할 키패드 */
-.plate-segmented-container {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+/* 차량번호 직접 입력 전용 인풋 (크고 시원하게) */
+.plate-input-direct {
+  height: 54px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-align: center;
+  border: 2px solid var(--border);
+  background: #ffffff;
 }
 
-.plate-seg-input {
+.plate-input-direct:focus {
+  border-color: var(--primary);
+  background: #f0f7ff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* 호수 직접 입력 전용 인풋 */
+.ho-input-direct {
   height: 52px;
   font-size: 20px;
   font-weight: 800;
   text-align: center;
   border: 2px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  outline: none;
-  transition: all 0.15s;
 }
 
-.plate-seg-input:focus {
+.ho-input-direct:focus {
   border-color: var(--primary);
-  background: #eff6ff;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  background: #f0f7ff;
 }
 
-.plate-seg-prefix { flex: 1.1; }
-.plate-seg-middle { flex: 0.9; }
-.plate-seg-suffix { flex: 1.4; }
-
-/* 칩 그룹 (가로 스크롤 및 랩핑) */
+/* 칩 그룹 (가로 랩핑 및 터치 최적화) */
 .chip-group {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
 }
 
 .chip-btn {
-  padding: 10px 14px;
-  min-height: 42px;
+  flex: 1 1 calc(33.333% - 8px);
+  min-width: 68px;
+  padding: 12px 6px;
+  min-height: 48px;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--border);
   background: #f8fafc;
   color: #334155;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition: all 0.15s;
   user-select: none;
+  text-align: center;
 }
 
 .chip-btn:active {
@@ -184,13 +202,19 @@ body {
   background: #2563eb;
   color: #ffffff;
   border-color: #1d4ed8;
-  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.3);
+}
+
+/* 방문 목적 칩 (가로 배치) */
+.note-chip {
+  flex: 1 1 calc(33.333% - 8px);
+  font-size: 14px;
 }
 
 /* 최근 등록 차량 빠른 선택 */
 .recent-plates-box {
   margin-top: 10px;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px dashed var(--border);
 }
 
@@ -214,34 +238,6 @@ body {
   background: #e2e8f0;
 }
 
-/* 자동완성 드롭다운 목록 */
-.autocomplete-dropdown {
-  max-height: 180px;
-  overflow-y: auto;
-  background: #ffffff;
-  border: 1.5px solid var(--primary);
-  border-top: none;
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 30;
-}
-
-.autocomplete-item {
-  padding: 12px 16px;
-  font-size: 15px;
-  font-weight: 600;
-  border-bottom: 1px solid #f1f5f9;
-  cursor: pointer;
-}
-
-.autocomplete-item:hover, .autocomplete-item:active {
-  background: #eff6ff;
-  color: var(--primary);
-}
-
 /* 하단 고정 등록 버튼 (Sticky Bottom) */
 .sticky-bottom-bar {
   position: fixed;
@@ -253,7 +249,7 @@ body {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-top: 1px solid var(--border);
-  padding: 12px 16px calc(12px + var(--safe-bottom));
+  padding: 10px 16px calc(10px + var(--safe-bottom));
   box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
 }
 
@@ -286,7 +282,7 @@ body {
 /* 등록 완료 & 5초 실행취소 배너 */
 .undo-banner {
   position: fixed;
-  top: 70px;
+  top: 65px;
   left: 16px;
   right: 16px;
   max-width: 480px;
@@ -294,7 +290,7 @@ body {
   background: #0f172a;
   color: #ffffff;
   border-radius: var(--radius-md);
-  padding: 16px;
+  padding: 14px 16px;
   box-shadow: 0 10px 25px -5px rgba(0,0,0,0.4);
   z-index: 50;
   animation: slideDown 0.25s ease-out;
@@ -309,7 +305,7 @@ body {
   height: 4px;
   background: #3b82f6;
   border-radius: 2px;
-  margin-top: 12px;
+  margin-top: 10px;
   width: 100%;
   transform-origin: left;
   animation: progressDrain 5s linear forwards;

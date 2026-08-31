@@ -1,14 +1,11 @@
-// ARLGGL 입차등록 메인 애플리케이션 로직
+// ARLGGL 입차등록 메인 애플리케이션 로직 (단일 직접 입력 + 동 칩 선택 + 호수 직접 입력)
 
 const App = {
   activeStaff: [],
-  dongHoMaster: [],
   selectedDong: '',
-  selectedHo: '',
   selectedNote: '방문',
   undoTimer: null,
   lastSavedEntryId: null,
-  isDirectPlateMode: false,
 
   async init() {
     // 1. PIN 인증 확인 (직원 4182 통과 여부)
@@ -65,18 +62,19 @@ const App = {
     await window.localStore.init();
     await Promise.all([
       this.loadStaffDropdown(),
-      this.loadDongHoData(),
       this.loadRecentPlates()
     ]);
+
+    this.renderDongChips();
 
     // 오프라인 큐 동기화 체크
     this.syncOfflineQueue();
     window.addEventListener('online', () => this.syncOfflineQueue());
 
-    // 초기 포커스: 차량번호 첫 번째 칸
+    // 초기 포커스: 차량번호 입력창
     setTimeout(() => {
-      document.getElementById('platePrefix')?.focus();
-    }, 300);
+      document.getElementById('plateNumber')?.focus();
+    }, 250);
   },
 
   // 1. 직원 명단 로드
@@ -87,7 +85,7 @@ const App = {
       selectEl.innerHTML = '';
 
       if (this.activeStaff.length === 0) {
-        selectEl.innerHTML = '<option value="">등록된 직원 없음 (관리자 문의)</option>';
+        selectEl.innerHTML = '<option value="관리사무소">관리사무소 (기본)</option>';
         return;
       }
 
@@ -109,20 +107,10 @@ const App = {
     }
   },
 
-  // 2. 동·호수 Master 로드
-  async loadDongHoData() {
-    try {
-      this.dongHoMaster = await Api.getDongHo();
-      this.renderDongChips();
-    } catch (e) {
-      console.error('loadDongHoData error:', e);
-    }
-  },
-
-  // 3. 동 칩 UI 렌더링 (201동 ~ 204동)
+  // 2. 동 칩 UI 렌더링 (201동, 202동, 203동, 204동, 상가)
   renderDongChips() {
     const container = document.getElementById('dongChipGroup');
-    const dongs = ['201동', '202동', '203동', '204동'];
+    const dongs = ['201동', '202동', '203동', '204동', '상가'];
     container.innerHTML = dongs.map(d => `
       <button type="button" class="chip-btn ${this.selectedDong === d ? 'selected' : ''}" onclick="App.selectDong('${d}')">
         ${d}
@@ -130,71 +118,27 @@ const App = {
     `).join('');
   },
 
-  // 동 선택 시 동작
+  // 동 선택 시 동작 ➔ 즉시 호수 입력창으로 자동 포커스
   selectDong(dong) {
     this.selectedDong = dong;
     this.renderDongChips();
-    document.getElementById('dongSearchInput').value = dong;
-    this.selectedHo = '';
-    document.getElementById('hoSearchInput').value = '';
-    this.renderHoChips();
 
-    // 자동 포커스 체인: 호수 검색 인풋으로 즉시 이동
+    const hoInput = document.getElementById('hoNumber');
+    if (dong === '상가') {
+      hoInput.placeholder = '상가 매장명 또는 호수 (예: 편의점, 101호)';
+      hoInput.inputmode = 'text';
+    } else {
+      hoInput.placeholder = '호수 직접 입력 (예: 1501)';
+      hoInput.inputmode = 'numeric';
+    }
+
+    // 자동 포커스 체인: 호수 직접 입력창으로 즉시 이동
     setTimeout(() => {
-      const hoInput = document.getElementById('hoSearchInput');
       hoInput.focus();
-      this.filterHoList('');
     }, 50);
   },
 
-  // 호수 칩 및 추천 목록 렌더링
-  renderHoChips(filterText = '') {
-    const container = document.getElementById('hoChipGroup');
-    if (!this.selectedDong) {
-      container.innerHTML = '<span class="text-xs text-slate-400">동을 먼저 선택하세요.</span>';
-      return;
-    }
-
-    const dongUnits = this.dongHoMaster
-      .filter(item => `${item.dong}`.replace('동', '') === this.selectedDong.replace('동', ''))
-      .map(item => `${item.ho}`.includes('호') ? item.ho : `${item.ho}호`);
-
-    let filtered = dongUnits;
-    if (filterText) {
-      filtered = dongUnits.filter(h => h.includes(filterText));
-    }
-
-    // 최대 12개 칩 노출
-    const displayList = filtered.slice(0, 12);
-
-    if (displayList.length === 0) {
-      container.innerHTML = '<span class="text-xs text-slate-400">일치하는 호수가 없습니다.</span>';
-      return;
-    }
-
-    container.innerHTML = displayList.map(h => `
-      <button type="button" class="chip-btn ${this.selectedHo === h ? 'selected' : ''}" onclick="App.selectHo('${h}')">
-        ${h}
-      </button>
-    `).join('');
-  },
-
-  selectHo(ho) {
-    this.selectedHo = ho;
-    document.getElementById('hoSearchInput').value = ho;
-    this.renderHoChips();
-
-    // 자동 포커스 체인: 비고 영역 또는 등록 버튼으로
-    const submitBtn = document.getElementById('submitBtn');
-    submitBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  },
-
-  // 호수 검색 필터
-  filterHoList(text) {
-    this.renderHoChips(text);
-  },
-
-  // 4. 최근 등록 차량 목록 로드
+  // 3. 최근 등록 차량 목록 로드
   async loadRecentPlates() {
     const container = document.getElementById('recentPlatesList');
     try {
@@ -217,72 +161,20 @@ const App = {
 
   // 최근 차량 원터치 자동 채우기
   quickSelectPlate(plateNumber, unit = '') {
-    this.setPlateValue(plateNumber);
+    const plateInput = document.getElementById('plateNumber');
+    plateInput.value = plateNumber.replace(/\s/g, '');
 
     if (unit) {
-      const match = unit.match(/(\d+동)\s*(\d+호)/);
+      const match = unit.match(/^(\S+동|상가)\s*(.*)$/);
       if (match) {
         this.selectDong(match[1]);
-        this.selectHo(match[2]);
+        const cleanHo = match[2].replace(/호$/, '');
+        document.getElementById('hoNumber').value = cleanHo;
       }
     }
   },
 
-  // 차량번호 세그먼트에 값 파싱 주입
-  setPlateValue(plate) {
-    const clean = plate.replace(/\s/g, '');
-    const prefixInput = document.getElementById('platePrefix');
-    const middleInput = document.getElementById('plateMiddle');
-    const suffixInput = document.getElementById('plateSuffix');
-    const directInput = document.getElementById('plateDirect');
-
-    directInput.value = clean;
-
-    // 정규식 분리: 예 123가4567 또는 12가3456
-    const match = clean.match(/^(\d{2,3})([가-힣])(\d{4})$/);
-    if (match) {
-      prefixInput.value = match[1];
-      middleInput.value = match[2];
-      suffixInput.value = match[3];
-    } else {
-      // 분할 불가능 번호는 직접 입력 모드로 전환
-      this.toggleDirectPlateMode(true);
-      directInput.value = clean;
-    }
-  },
-
-  // 전체 차량번호 가져오기
-  getPlateValue() {
-    if (this.isDirectPlateMode) {
-      return (document.getElementById('plateDirect').value || '').trim();
-    }
-    const prefix = (document.getElementById('platePrefix').value || '').trim();
-    const middle = (document.getElementById('plateMiddle').value || '').trim();
-    const suffix = (document.getElementById('plateSuffix').value || '').trim();
-    return `${prefix}${middle}${suffix}`.replace(/\s/g, '');
-  },
-
-  // 직접 입력 모드 토글
-  toggleDirectPlateMode(forceDirect = null) {
-    this.isDirectPlateMode = forceDirect !== null ? forceDirect : !this.isDirectPlateMode;
-    const segContainer = document.getElementById('plateSegmentedContainer');
-    const directContainer = document.getElementById('plateDirectContainer');
-    const toggleBtn = document.getElementById('toggleDirectPlateBtn');
-
-    if (this.isDirectPlateMode) {
-      segContainer.classList.add('hidden');
-      directContainer.classList.remove('hidden');
-      toggleBtn.textContent = '분할 키패드로 전환';
-      document.getElementById('plateDirect').focus();
-    } else {
-      directContainer.classList.add('hidden');
-      segContainer.classList.remove('hidden');
-      toggleBtn.textContent = '직접 입력';
-      document.getElementById('platePrefix').focus();
-    }
-  },
-
-  // 5. 방문 목적 칩 선택
+  // 4. 방문 목적 칩 선택
   selectNote(note) {
     this.selectedNote = note;
     document.querySelectorAll('.note-chip').forEach(btn => {
@@ -306,37 +198,42 @@ const App = {
     return this.selectedNote;
   },
 
-  // 6. 폼 검증 및 등록 처리
+  // 5. 폼 검증 및 등록 처리
   async handleSubmit(e) {
     if (e) e.preventDefault();
 
     const staffSelect = document.getElementById('staffSelect');
     const staffName = staffSelect.value || '담당자미지정';
-    const plateNumber = this.getPlateValue();
+    const rawPlate = (document.getElementById('plateNumber').value || '').trim();
+    const plateNumber = rawPlate.replace(/\s/g, '');
     const dong = this.selectedDong;
-    const ho = this.selectedHo || (document.getElementById('hoSearchInput').value || '').trim();
+    const rawHo = (document.getElementById('hoNumber').value || '').trim();
     const note = this.getNoteValue();
 
     if (!plateNumber) {
       alert('차량번호를 입력해주세요.');
-      if (this.isDirectPlateMode) document.getElementById('plateDirect').focus();
-      else document.getElementById('platePrefix').focus();
+      document.getElementById('plateNumber').focus();
       return;
     }
 
     if (!dong) {
-      alert('방문 동을 선택해주세요.');
-      document.getElementById('dongSearchInput').focus();
+      alert('방문 동(또는 상가)을 선택해주세요.');
       return;
     }
 
-    if (!ho) {
-      alert('방문 호수를 선택해주세요.');
-      document.getElementById('hoSearchInput').focus();
+    if (!rawHo) {
+      alert('방문 호수를 입력해주세요.');
+      document.getElementById('hoNumber').focus();
       return;
     }
 
-    const unit = `${dong} ${ho.includes('호') ? ho : ho + '호'}`;
+    let unit = '';
+    if (dong === '상가') {
+      unit = `상가 ${rawHo}`;
+    } else {
+      const hoText = /^\d+$/.test(rawHo) ? `${rawHo}호` : rawHo;
+      unit = `${dong} ${hoText}`;
+    }
 
     // 담당자 LocalStorage에 저장 (영구 유지)
     localStorage.setItem('arlggl_last_staff', staffName);
@@ -394,7 +291,7 @@ const App = {
     this.scheduleAutoReset();
   },
 
-  // 7. 등록 완료 및 5초 실행취소 배너
+  // 6. 등록 완료 및 5초 실행취소 배너
   showUndoBanner(entryData, savedId, isSent) {
     const banner = document.getElementById('undoBanner');
     const infoEl = document.getElementById('undoInfo');
@@ -447,31 +344,21 @@ const App = {
   // 입력 폼 초기화 (담당자는 유지)
   resetForm() {
     // 차량번호 초기화
-    document.getElementById('platePrefix').value = '';
-    document.getElementById('plateMiddle').value = '';
-    document.getElementById('plateSuffix').value = '';
-    document.getElementById('plateDirect').value = '';
+    document.getElementById('plateNumber').value = '';
 
     // 동·호수 초기화
     this.selectedDong = '';
-    this.selectedHo = '';
-    document.getElementById('dongSearchInput').value = '';
-    document.getElementById('hoSearchInput').value = '';
+    document.getElementById('hoNumber').value = '';
     this.renderDongChips();
-    this.renderHoChips();
 
     // 방문 목적: 기본값 '방문'으로 재선택
     this.selectNote('방문');
 
-    // 첫 번째 입력칸에 자동 포커스
-    if (this.isDirectPlateMode) {
-      document.getElementById('plateDirect').focus();
-    } else {
-      document.getElementById('platePrefix').focus();
-    }
+    // 차량번호 입력칸에 자동 포커스
+    document.getElementById('plateNumber').focus();
   },
 
-  // 8. 오프라인 큐 동기화 처리
+  // 7. 오프라인 큐 동기화 처리
   async syncOfflineQueue() {
     if (!navigator.onLine) return;
     try {
@@ -521,39 +408,11 @@ const App = {
     document.getElementById('adminBtn')?.addEventListener('click', () => Admin.open());
     document.getElementById('searchBtn')?.addEventListener('click', () => SearchModal.open());
 
-    // 직접 입력 토글
-    document.getElementById('toggleDirectPlateBtn')?.addEventListener('click', () => this.toggleDirectPlateMode());
-
-    // 분할 키패드 자동 포커스 체인
-    const prefixInput = document.getElementById('platePrefix');
-    const middleInput = document.getElementById('plateMiddle');
-    const suffixInput = document.getElementById('plateSuffix');
-
-    prefixInput?.addEventListener('input', (e) => {
-      const val = e.target.value;
-      if (val.length >= 3) {
-        middleInput.focus();
+    // 호수 인풋에서 Enter 누르면 바로 등록
+    document.getElementById('hoNumber')?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        this.handleSubmit(e);
       }
-    });
-
-    middleInput?.addEventListener('input', (e) => {
-      const val = e.target.value;
-      if (val.length >= 1) {
-        suffixInput.focus();
-      }
-    });
-
-    suffixInput?.addEventListener('input', (e) => {
-      const val = e.target.value;
-      if (val.length >= 4) {
-        // 동 선택 인풋으로 이동
-        document.getElementById('dongSearchInput')?.focus();
-      }
-    });
-
-    // 호수 검색 인풋 실시간 필터
-    document.getElementById('hoSearchInput')?.addEventListener('input', (e) => {
-      this.filterHoList(e.target.value.trim());
     });
 
     // 비고 칩 클릭
@@ -577,7 +436,7 @@ const App = {
   }
 };
 
-// 9. 조회 모달 관리
+// 8. 조회 모달 관리
 const SearchModal = {
   modalEl: null,
   listEl: null,
