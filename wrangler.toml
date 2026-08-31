@@ -1,0 +1,12 @@
+name = "arlggl"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vehicle-db"
+database_id = "e9dc2233-1c41-4bfb-a92a-779142e0d32b"
+
+[vars]
+STAFF_PIN = "4182"
+ADMIN_PIN = "4183"

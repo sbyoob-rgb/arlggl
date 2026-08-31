@@ -1,0 +1,22 @@
+{
+  "name": "아름마을LG 입차등록",
+  "short_name": "입차등록",
+  "description": "아름마을LG아파트 외부방문차량 간편 입차등록 앱",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
