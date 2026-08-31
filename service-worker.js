@@ -1,14 +1,14 @@
-const CACHE_NAME = 'arlggl-cache-v2.0.3';
+const CACHE_NAME = 'arlggl-cache-v2.0.4';
 const ASSETS_TO_CACHE = [
   '/',
-  '/index.html?v=2.0.3',
+  '/index.html?v=2.0.4',
   '/css/style.css?v=2.0.3',
-  '/js/storage.js?v=2.0.3',
-  '/js/api.js?v=2.0.3',
-  '/js/auth.js?v=2.0.3',
-  '/js/admin.js?v=2.0.3',
-  '/js/app.js?v=2.0.3',
-  '/manifest.json?v=2.0.3'
+  '/js/storage.js?v=2.0.4',
+  '/js/api.js?v=2.0.4',
+  '/js/auth.js?v=2.0.4',
+  '/js/admin.js?v=2.0.4',
+  '/js/app.js?v=2.0.4',
+  '/manifest.json?v=2'
 ];
 
 self.addEventListener('install', (e) => {

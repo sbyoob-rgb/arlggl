@@ -103,10 +103,10 @@ const App = {
     }
   },
 
-  // 2. 동 칩 UI 렌더링 (201동, 202동, 203동, 204동, 상가)
+  // 2. 동 칩 UI 렌더링 (201동, 202동, 203동, 204동, 상가, 관리사무소)
   renderDongChips() {
     const container = document.getElementById('dongChipGroup');
-    const dongs = ['201동', '202동', '203동', '204동', '상가'];
+    const dongs = ['201동', '202동', '203동', '204동', '상가', '관리사무소'];
     container.innerHTML = dongs.map(d => `
       <button type="button" class="chip-btn ${this.selectedDong === d ? 'selected' : ''}" onclick="App.selectDong('${d}')">
         ${d}
@@ -122,6 +122,8 @@ const App = {
     const hoInput = document.getElementById('hoNumber');
     if (dong === '상가') {
       hoInput.placeholder = '매장명 또는 호수 (예: 편의점, 101)';
+    } else if (dong === '관리사무소') {
+      hoInput.placeholder = '부서/위치 (선택사항, 예: 관리실, 기계실)';
     } else {
       hoInput.placeholder = '호수 입력 (예: 1501)';
     }
@@ -157,7 +159,7 @@ const App = {
     plateInput.value = plateNumber.replace(/\s/g, '');
 
     if (unit) {
-      const match = unit.match(/^(\S+동|상가)\s*(.*)$/);
+      const match = unit.match(/^(\S+동|상가|관리사무소)\s*(.*)$/);
       if (match) {
         this.selectDong(match[1]);
         const cleanHo = match[2].replace(/호$/, '');
@@ -209,11 +211,11 @@ const App = {
     }
 
     if (!dong) {
-      alert('방문 동(또는 상가)을 선택해주세요.');
+      alert('방문 동(또는 상가/관리사무소)을 선택해주세요.');
       return;
     }
 
-    if (!rawHo) {
+    if (!rawHo && dong !== '관리사무소') {
       alert('방문 호수를 입력해주세요.');
       document.getElementById('hoNumber').focus();
       return;
@@ -222,6 +224,8 @@ const App = {
     let unit = '';
     if (dong === '상가') {
       unit = `상가 ${rawHo}`;
+    } else if (dong === '관리사무소') {
+      unit = rawHo ? `관리사무소 ${rawHo}` : '관리사무소';
     } else {
       const hoText = /^\d+$/.test(rawHo) ? `${rawHo}호` : rawHo;
       unit = `${dong} ${hoText}`;

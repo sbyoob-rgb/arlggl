@@ -98,7 +98,7 @@
         <span>🏢 방문 동 (1터치 선택)</span>
         <span class="text-xs font-normal text-blue-600">터치 시 호수로 자동 이동</span>
       </div>
-      <!-- 5개 동/상가 칩 버튼 -->
+      <!-- 6개 동/상가/관리사무소 칩 버튼 -->
       <div id="dongChipGroup" class="chip-group"></div>
     </section>
 
@@ -106,7 +106,7 @@
     <section class="section-card">
       <label class="label-title" for="hoNumber">
         <span>🚪 방문 호수 (직접 입력)</span>
-        <span class="text-xs font-normal text-slate-400">숫자/한글 자유입력</span>
+        <span class="text-xs font-normal text-slate-400">숫자/한글 자유입력 (관리사무소는 선택)</span>
       </label>
       <input type="text" id="hoNumber" class="input-base ho-input-direct" placeholder="호수 입력 (예: 1501 또는 매장명)" enterkeyhint="done" autocomplete="off">
     </section>
@@ -210,7 +210,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js?v=2.0.3').then(reg => {
+        navigator.serviceWorker.register('/service-worker.js?v=2.0.4').then(reg => {
           reg.update();
         }).catch(err => {
           console.warn('ServiceWorker error:', err);
@@ -220,10 +220,10 @@
   </script>
 
   <!-- 애플리케이션 스크립트 모듈 로드 (캐시 버스팅) -->
-  <script src="/js/storage.js?v=2.0.3"></script>
-  <script src="/js/api.js?v=2.0.3"></script>
-  <script src="/js/auth.js?v=2.0.3"></script>
-  <script src="/js/admin.js?v=2.0.3"></script>
-  <script src="/js/app.js?v=2.0.3"></script>
+  <script src="/js/storage.js?v=2.0.4"></script>
+  <script src="/js/api.js?v=2.0.4"></script>
+  <script src="/js/auth.js?v=2.0.4"></script>
+  <script src="/js/admin.js?v=2.0.4"></script>
+  <script src="/js/app.js?v=2.0.4"></script>
 </body>
 </html>
